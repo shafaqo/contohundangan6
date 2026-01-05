@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Wedding of Diana & Ikbal | Coquette Edition</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts: Pinyon Script (Elegant), Playfair Display (Serif), Montserrat (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- PALET WARNA COQUETTE --- */
+        :root {
+            --baby-pink: #FCE7F3;
+            --rose-pink: #F472B6;
+            --deep-rose: #BE185D;
+            --pearl-white: #FAFAFA;
+            --soft-gold: #D4AF37;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--pearl-white);
+            color: #4a4a4a;
+            overflow-x: hidden;
+            /* Texture Sutra Halus */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(252, 231, 243, 0.5) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(244, 114, 182, 0.1) 0%, transparent 20%);
+        }
+
+        /* --- FONTS --- */
+        .font-coquette { font-family: 'Pinyon Script', cursive; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+
+        /* --- PEARL BORDER EFFECT (CSS PURE) --- */
+        .pearl-border {
+            position: relative;
+            box-shadow: 
+                0 0 0 4px white, /* Inner spacing */
+                0 0 0 5px #f0f0f0, /* Inner line */
+                inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        .pearl-dots::after {
+            content: ''; position: absolute; inset: -8px;
+            border-radius: inherit;
+            background: radial-gradient(circle, #fff 50%, #e5e5e5 100%);
+            background-size: 16px 16px; /* Pearl size */
+            background-repeat: repeat;
+            mask: 
+                linear-gradient(#000 0 0) content-box, 
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: 10;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* --- RIBBON BOW ANIMATION --- */
+        .bow-knot {
+            position: relative; width: 100px; height: 100px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: transform 0.3s;
+            z-index: 50;
+        }
+        .bow-knot:hover { transform: scale(1.1); }
+        .bow-center {
+            width: 30px; height: 30px; background: var(--rose-pink); border-radius: 10px;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2); z-index: 2;
+        }
+        .bow-loop {
+            position: absolute; width: 60px; height: 50px; background: var(--rose-pink);
+            border-radius: 50% 50% 10px 10px; z-index: 1;
+        }
+        .loop-left { left: -20px; transform: rotate(-15deg); border-right: 5px solid rgba(0,0,0,0.1); }
+        .loop-right { right: -20px; transform: rotate(15deg); border-left: 5px solid rgba(0,0,0,0.1); }
+        .bow-tail {
+            position: absolute; top: 25px; width: 30px; height: 80px; background: var(--rose-pink);
+            z-index: 0;
+        }
+        .tail-left { left: 10px; transform: rotate(20deg); clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
+        .tail-right { right: 10px; transform: rotate(-20deg); clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
+
+        /* --- COVER UNTIE ANIMATION --- */
+        #cover-curtain {
+            position: fixed; inset: 0; z-index: 9999;
+            background: linear-gradient(to bottom, #fce7f3, #fff0f5);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden; transition: opacity 1s, visibility 1s;
+        }
+        
+        .curtain-panel {
+            position: absolute; top: 0; width: 50%; height: 100%; background: #fff0f5;
+            transition: transform 1.5s cubic-bezier(0.77, 0, 0.175, 1); z-index: 1;
+            background-image: url("https://www.transparenttextures.com/patterns/fabric-of-squares.png");
+        }
+        .panel-left { left: 0; border-right: 2px solid rgba(244, 114, 182, 0.2); }
+        .panel-right { right: 0; border-left: 2px solid rgba(244, 114, 182, 0.2); }
+        
+        .untied .panel-left { transform: translateX(-100%); }
+        .untied .panel-right { transform: translateX(100%); }
+        .untied .bow-knot { opacity: 0; transform: scale(0); transition: 0.5s; }
+
+        /* --- FLOATING HEARTS & RIBBONS --- */
+        .float-item { position: absolute; pointer-events: none; opacity: 0.6; animation: floatUp 15s linear infinite; }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- PHOTO LACE FRAME --- */
+        .lace-frame {
+            position: relative; display: inline-block; padding: 15px;
+            background: white; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-radius: 50%; /* Oval/Circle */
+        }
+        .lace-frame::before {
+            content: ''; position: absolute; inset: 0;
+            border: 2px dashed var(--rose-pink); border-radius: 50%;
+            margin: 5px;
+        }
+        .lace-frame img {
+            border-radius: 50%; width: 100%; height: 100%; object-fit: cover;
+            border: 4px solid white;
+        }
+
+        /* --- PAPER DOILY (ALAS KERTAS RENDA) --- */
+        .doily-bg {
+            background-color: white;
+            background-image: radial-gradient(var(--baby-pink) 15%, transparent 16%), radial-gradient(var(--baby-pink) 15%, transparent 16%);
+            background-size: 20px 20px; background-position: 0 0, 10px 10px;
+            border-radius: 20px; border: 8px solid white;
+            box-shadow: 0 0 0 2px var(--baby-pink), 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        /* --- MUSIC PLAYER (BALLET BOX) --- */
+        .ballet-player {
+            position: fixed; bottom: 20px; right: 20px; z-index: 50;
+            width: 50px; height: 50px; background: white;
+            border: 2px solid var(--rose-pink); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 10px rgba(244, 114, 182, 0.3); cursor: pointer;
+            animation: spin-slow 10s linear infinite;
+        }
+        .ballet-player i { color: var(--rose-pink); font-size: 20px; }
+        @keyframes spin-slow { 100% { transform: rotate(360deg); } }
+        .paused { animation-play-state: paused; opacity: 0.7; }
+
+    </style>
+</head>
+<body class="antialiased text-gray-600">
+
+    <!-- AUDIO -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/02/10/audio_fc8c614838.mp3?filename=soft-piano-100-bpm-121529.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- FLOATING BACKGROUND ELEMENTS -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <i class="fas fa-heart text-pink-200 text-2xl float-item" style="left: 10%; animation-delay: 0s;"></i>
+        <i class="fas fa-ribbon text-pink-300 text-3xl float-item" style="left: 30%; animation-delay: 5s;"></i>
+        <i class="fas fa-star text-yellow-200 text-xl float-item" style="left: 70%; animation-delay: 2s;"></i>
+        <i class="fas fa-heart text-pink-200 text-xl float-item" style="left: 90%; animation-delay: 7s;"></i>
+    </div>
+
+    <!-- MUSIC CONTROL -->
+    <div class="ballet-player paused" id="music-btn" onclick="toggleMusic()">
+        <i class="fas fa-music"></i>
+    </div>
+
+    <!-- 1. COVER: UNTIE THE BOW -->
+    <div id="cover-curtain">
+        <div class="curtain-panel panel-left"></div>
+        <div class="curtain-panel panel-right"></div>
+        
+        <!-- The Interactive Bow -->
+        <div class="absolute z-10 flex flex-col items-center animate-bounce-slow">
+            <p class="font-coquette text-3xl text-gray-600 mb-8 bg-white/80 px-4 py-1 rounded-full backdrop-blur-sm">Untie the knot</p>
+            
+            <div class="bow-knot" onclick="openInvitation()">
+                <div class="bow-loop loop-left"></div>
+                <div class="bow-loop loop-right"></div>
+                <div class="bow-center">
+                    <div class="w-2 h-2 bg-white/50 rounded-full m-auto mt-2"></div>
+                </div>
+                <div class="bow-tail tail-left"></div>
+                <div class="bow-tail tail-right"></div>
+            </div>
+            
+            <p class="font-serif text-sm text-gray-500 mt-8 tracking-widest uppercase">The Wedding of</p>
+            <h1 class="font-coquette text-5xl text-pink-600 mt-2">Diana & Ikbal</h1>
+            
+            <div class="mt-8 text-center bg-white/50 px-6 py-2 rounded-lg backdrop-blur-sm border border-pink-200">
+                <p class="text-xs text-gray-500 mb-1">Special Guest:</p>
+                <p id="guest-name" class="font-serif font-bold text-lg text-gray-700">Tamu Undangan</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content" class="relative z-10 hidden">
+        
+        <!-- HERO SECTION -->
+        <section class="min-h-screen flex flex-col justify-center items-center text-center p-6 bg-gradient-to-b from-pink-50 to-white">
+            <div class="w-full max-w-md relative" data-aos="zoom-in" data-aos-duration="1500">
+                <!-- Pearl Frame Hero -->
+                <div class="mx-auto w-64 h-80 bg-white rounded-[100px] pearl-border pearl-dots p-2 mb-8 overflow-hidden relative">
+                    <img src="https://images.unsplash.com/photo-1522673607200-1645062cd958?q=80&w=2043&auto=format&fit=crop" class="w-full h-full object-cover rounded-[90px] hover:scale-110 transition duration-1000">
+                    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white/80 px-4 py-1 rounded-full backdrop-blur-sm shadow-sm">
+                        <span class="font-coquette text-2xl text-pink-600">Save the Date</span>
+                    </div>
+                </div>
+
+                <h1 class="font-coquette text-6xl text-gray-800 mb-2">Diana & Ikbal</h1>
+                <p class="font-serif italic text-pink-400 text-lg mb-6">Are getting married</p>
+                
+                <div class="flex justify-center items-center gap-4 mb-8">
+                    <div class="h-px w-12 bg-pink-300"></div>
+                    <i class="fas fa-heart text-pink-400"></i>
+                    <div class="h-px w-12 bg-pink-300"></div>
+                </div>
+
+                <p class="font-serif text-xl font-bold text-gray-700">Sunday, 18 January 2026</p>
+            </div>
+        </section>
+
+        <!-- COUPLE SECTION (OVAL FRAMES) -->
+        <section class="py-20 px-6 bg-[#fff0f5]">
+            <div class="max-w-4xl mx-auto text-center">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/27/Basmala.svg" class="w-32 mx-auto mb-10 opacity-60 filter sepia">
+                
+                <p class="font-serif text-gray-600 mb-12 italic max-w-lg mx-auto">
+                    "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri..." <br><span class="text-xs font-bold not-italic mt-2 block">(QS. Ar-Rum: 21)</span>
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-12 mt-8">
+                    <!-- Bride -->
+                    <div class="relative group" data-aos="fade-up">
+                        <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 z-20">
+                            <i class="fas fa-crown text-2xl text-yellow-400 drop-shadow-sm"></i>
+                        </div>
+                        <div class="lace-frame w-48 h-56 mx-auto mb-4">
+                            <img src="nikah2.png" onerror="this.src='https://images.unsplash.com/photo-1546804784-896d0dca3805?q=80&w=2069&auto=format&fit=crop'">
+                        </div>
+                        <h3 class="font-coquette text-4xl text-gray-800">Nurdiana</h3>
+                        <p class="font-serif text-xs uppercase tracking-widest text-pink-500 mt-2 font-bold">The Bride</p>
+                        <p class="text-sm text-gray-500 mt-2">Putri Bpk. Ramadhan Harahap (Alm) <br>& Ibu Sakdiah Nasution</p>
+                        <div class="mt-3">
+                            <a href="https://instagram.com/tigabelasjanuari" class="text-pink-400 hover:text-pink-600"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Groom -->
+                    <div class="relative group" data-aos="fade-up" data-aos-delay="200">
+                         <div class="lace-frame w-48 h-56 mx-auto mb-4">
+                            <img src="nikah1.png" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1887&auto=format&fit=crop'">
+                        </div>
+                        <h3 class="font-coquette text-4xl text-gray-800">Ikbal</h3>
+                         <p class="font-serif text-xs uppercase tracking-widest text-blue-400 mt-2 font-bold">The Groom</p>
+                        <p class="text-sm text-gray-500 mt-2">Putra Bpk. Tohiruddin Rambe (Alm) <br>& Ibu Nurlaila Murni Nasution</p>
+                         <div class="mt-3">
+                            <a href="https://instagram.com/muhammadikbalrambe" class="text-blue-400 hover:text-blue-600"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVENTS (TICKET STYLE) -->
+        <section class="py-20 px-4 bg-white relative overflow-hidden">
+            <!-- Background Bows -->
+            <div class="absolute top-0 right-0 opacity-5 transform rotate-12 pointer-events-none">
+                <i class="fas fa-ribbon text-9xl"></i>
+            </div>
+             <div class="absolute bottom-0 left-0 opacity-5 transform -rotate-12 pointer-events-none">
+                <i class="fas fa-ribbon text-9xl"></i>
+            </div>
+
+            <div class="max-w-2xl mx-auto text-center relative z-10">
+                <h2 class="font-coquette text-5xl mb-10 text-gray-800">Our Special Day</h2>
+                
+                <!-- Event 1 -->
+                <div class="bg-pink-50 rounded-2xl p-6 border-2 border-dashed border-pink-200 mb-6 relative hover:shadow-lg transition" data-aos="flip-up">
+                    <div class="absolute -left-3 top-1/2 w-6 h-6 bg-white rounded-full border-r-2 border-pink-200 transform -translate-y-1/2"></div>
+                    <div class="absolute -right-3 top-1/2 w-6 h-6 bg-white rounded-full border-l-2 border-pink-200 transform -translate-y-1/2"></div>
+                    
+                    <h3 class="font-serif text-2xl font-bold text-gray-800">Akad Nikah</h3>
+                    <div class="flex justify-center gap-4 text-pink-400 my-3 text-sm font-bold uppercase tracking-wider">
+                        <span>Sunday</span>
+                        <span>•</span>
+                        <span>18 Jan</span>
+                        <span>•</span>
+                        <span>08:00 WIB</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">Kediaman Mempelai Wanita</p>
+                    <p class="text-xs text-gray-400 mt-1">Jl. P. Ali Basya, Gg. Kamboja</p>
+                </div>
+
+                <!-- Event 2 -->
+                <div class="bg-pink-50 rounded-2xl p-6 border-2 border-dashed border-pink-200 relative hover:shadow-lg transition" data-aos="flip-up" data-aos-delay="100">
+                    <div class="absolute -left-3 top-1/2 w-6 h-6 bg-white rounded-full border-r-2 border-pink-200 transform -translate-y-1/2"></div>
+                    <div class="absolute -right-3 top-1/2 w-6 h-6 bg-white rounded-full border-l-2 border-pink-200 transform -translate-y-1/2"></div>
+                    
+                    <h3 class="font-serif text-2xl font-bold text-gray-800">Resepsi</h3>
+                    <div class="flex justify-center gap-4 text-pink-400 my-3 text-sm font-bold uppercase tracking-wider">
+                        <span>Sunday</span>
+                        <span>•</span>
+                        <span>18 Jan</span>
+                        <span>•</span>
+                        <span>10:00 WIB</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">Padangsidimpuan</p>
+                    <p class="text-xs text-gray-400 mt-1">Sumatera Utara</p>
+                </div>
+
+                <div class="mt-8">
+                     <a href="https://maps.app.goo.gl/t7bgkrNbsm66m2pj9" target="_blank" class="inline-block bg-pink-400 text-white px-8 py-3 rounded-full font-bold text-sm shadow-md hover:bg-pink-500 transition shadow-pink-200">
+                        <i class="fas fa-location-dot mr-2"></i> View Location
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALLERY (POLAROID) -->
+        <section class="py-20 px-4 bg-[#fff0f5]">
+            <h2 class="font-coquette text-5xl text-center mb-12 text-gray-800">Sweet Memories</h2>
+            
+            <div class="flex flex-wrap justify-center gap-6 max-w-5xl mx-auto">
+                <div class="bg-white p-3 shadow-lg transform rotate-2 hover:rotate-0 transition duration-300 w-40 md:w-56" data-aos="zoom-in">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=1887&auto=format&fit=crop" class="w-full h-48 object-cover mb-2 filter sepia-[.2]">
+                    <p class="font-coquette text-center text-xl text-gray-600">Our First Date</p>
+                </div>
+                 <div class="bg-white p-3 shadow-lg transform -rotate-2 hover:rotate-0 transition duration-300 w-40 md:w-56" data-aos="zoom-in" data-aos-delay="100">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop" class="w-full h-48 object-cover mb-2 filter sepia-[.2]">
+                    <p class="font-coquette text-center text-xl text-gray-600">Proposal</p>
+                </div>
+                 <div class="bg-white p-3 shadow-lg transform rotate-3 hover:rotate-0 transition duration-300 w-40 md:w-56" data-aos="zoom-in" data-aos-delay="200">
+                    <img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?q=80&w=1888&auto=format&fit=crop" class="w-full h-48 object-cover mb-2 filter sepia-[.2]">
+                    <p class="font-coquette text-center text-xl text-gray-600">Prewedding</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GIFT (JEWELRY BOX STYLE) -->
+        <section class="py-20 px-6 bg-white">
+            <div class="max-w-lg mx-auto doily-bg p-8 text-center" data-aos="fade-up">
+                <i class="fas fa-gift text-4xl text-pink-400 mb-4"></i>
+                <h2 class="font-coquette text-4xl mb-6">Wedding Gift</h2>
+                <p class="text-sm text-gray-500 mb-8 italic">Your love is the greatest gift, but if you wish to spoil us:</p>
+
+                <div class="space-y-4">
+                    <div class="border border-pink-100 p-4 rounded-xl bg-pink-50/50">
+                        <div class="flex items-center justify-between mb-2">
+                             <img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/Bank_Mandiri_logo_2016.svg" class="h-6">
+                             <i class="far fa-credit-card text-pink-300"></i>
+                        </div>
+                        <p class="font-serif font-bold text-lg text-gray-700 tracking-wider">1330 0127 1036 4</p>
+                        <p class="text-xs text-gray-400 text-left">M. Ikbal Rambe</p>
+                        <button onclick="copyText('1330012710364')" class="w-full mt-2 bg-white border border-pink-200 text-pink-400 text-xs font-bold py-2 rounded-full hover:bg-pink-400 hover:text-white transition">Copy Number</button>
+                    </div>
+
+                    <div class="border border-pink-100 p-4 rounded-xl bg-pink-50/50">
+                        <div class="flex items-center justify-between mb-2">
+                             <img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Bank_Syariah_Indonesia.svg" class="h-6">
+                             <i class="far fa-credit-card text-green-300"></i>
+                        </div>
+                        <p class="font-serif font-bold text-lg text-gray-700 tracking-wider">7292 9942 86</p>
+                        <p class="text-xs text-gray-400 text-left">Nurdiana R. Hrp</p>
+                        <button onclick="copyText('7292994286')" class="w-full mt-2 bg-white border border-pink-200 text-pink-400 text-xs font-bold py-2 rounded-full hover:bg-pink-400 hover:text-white transition">Copy Number</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WISHES (LOVE NOTES) -->
+        <section class="py-20 px-6 bg-[#fff0f5]">
+            <div class="max-w-xl mx-auto">
+                <h2 class="font-coquette text-4xl text-center mb-8">Love Notes</h2>
+                
+                <form onsubmit="event.preventDefault(); addWish();" class="bg-white p-6 rounded-2xl shadow-sm border border-pink-100 mb-8">
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-pink-300 mb-1">From</label>
+                        <input type="text" id="senderName" class="w-full bg-pink-50 rounded-lg p-3 text-sm focus:outline-none focus:ring-1 focus:ring-pink-300" placeholder="Your Name">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-pink-300 mb-1">Message</label>
+                        <textarea id="senderMsg" rows="3" class="w-full bg-pink-50 rounded-lg p-3 text-sm focus:outline-none focus:ring-1 focus:ring-pink-300" placeholder="Write something sweet..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-pink-400 text-white font-bold py-3 rounded-xl hover:bg-pink-500 transition shadow-lg shadow-pink-200">Send Love</button>
+                </form>
+
+                <div id="wishesContainer" class="space-y-4 max-h-80 overflow-y-auto custom-scrollbar">
+                    <!-- Wishes appear here -->
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-12 text-center bg-white border-t border-pink-100">
+            <h1 class="font-coquette text-4xl text-pink-400 mb-2">Diana & Ikbal</h1>
+            <p class="text-xs text-gray-400 uppercase tracking-widest">Happily Ever After</p>
+            <div class="flex justify-center gap-2 mt-4 text-pink-200 text-xs">
+                <i class="fas fa-heart"></i>
+                <i class="fas fa-heart"></i>
+                <i class="fas fa-heart"></i>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-white text-pink-500 px-6 py-3 rounded-full shadow-xl z-50 transition-all duration-300 -translate-y-20 opacity-0 font-bold text-sm border border-pink-100 flex items-center gap-2">
+        <i class="fas fa-check-circle"></i> <span>Copied!</span>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // 1. OPEN ANIMATION (UNTIE KNOT)
+        function openInvitation() {
+            const curtain = document.getElementById('cover-curtain');
+            const main = document.getElementById('main-content');
+            
+            // Add untied class to trigger CSS animations
+            curtain.classList.add('untied');
+            
+            setTimeout(() => {
+                curtain.style.opacity = '0';
+                main.classList.remove('hidden');
+                
+                // Play music
+                toggleMusic();
+                
+                // Remove curtain from DOM after fade out
+                setTimeout(() => { curtain.style.display = 'none'; }, 1000);
+                
+                // Init AOS
+                AOS.init();
+            }, 800);
+        }
+
+        // 2. MUSIC
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const btn = document.getElementById('music-btn');
+            
+            if (audio.paused) {
+                audio.play();
+                btn.classList.remove('paused');
+            } else {
+                audio.pause();
+                btn.classList.add('paused');
+            }
+        }
+
+        // 3. COPY TEXT
+        function copyText(txt) {
+            navigator.clipboard.writeText(txt);
+            const toast = document.getElementById('toast');
+            toast.classList.remove('-translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('-translate-y-20', 'opacity-0');
+            }, 2000);
+        }
+
+        // 4. WISHES
+        function addWish() {
+            const name = document.getElementById('senderName').value;
+            const msg = document.getElementById('senderMsg').value;
+            const container = document.getElementById('wishesContainer');
+            
+            if(name && msg) {
+                const html = `
+                <div class="bg-white p-4 rounded-xl border border-pink-50 shadow-sm animate-fade-in-up">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-8 h-8 bg-pink-100 rounded-full flex items-center justify-center text-pink-400 text-xs font-bold">
+                            ${name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-gray-700">${name}</p>
+                            <p class="text-[10px] text-gray-400">Just now</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 italic">"${msg}"</p>
+                </div>`;
+                container.insertAdjacentHTML('afterbegin', html);
+                document.getElementById('senderName').value = '';
+                document.getElementById('senderMsg').value = '';
+            }
+        }
+        
+        // URL PARAMS
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const guest = urlParams.get('to');
+            if(guest) document.getElementById('guest-name').textContent = guest;
+        });
+    </script>
+</body>
+</html>
